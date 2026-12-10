@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const c = require('../controllers/seoController');
+const { protect } = require('../middleware/auth');
+router.use(protect);
+router.get('/keywords/stats', c.getKeywordStats);
+router.route('/projects').get(c.getProjects).post(c.createProject);
+router.put('/projects/:id', c.updateProject);
+router.route('/keywords').get(c.getKeywords).post(c.createKeyword);
+router.route('/keywords/:id').put(c.updateKeyword).delete(c.deleteKeyword);
+module.exports = router;

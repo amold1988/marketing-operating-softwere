@@ -1,0 +1,80 @@
+# Render Blueprint — deploys BOTH the API and the website from this repository.
+# This file contains NO secrets. Every value marked `sync: false` is typed into the Render
+# dashboard when you create the Blueprint, so passwords never reach GitHub.
+services:
+
+  # ───────────── 1) BACKEND API (Node/Express) ─────────────
+  - type: web
+    name: mos-backend            # becomes https://mos-backend.onrender.com  (change if the name is taken)
+    runtime: node
+    plan: free
+    region: singapore            # nearest Render region to India. Cannot be changed later.
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/system/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_MODE
+        value: atlas
+      - key: MONGODB_ATLAS_URI          # paste your Atlas connection string in the dashboard
+        sync: false
+      - key: JWT_SECRET                 # Render generates a strong random secret for you
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: OTP_EXPIRES_MINUTES
+        value: "10"
+      - key: CLIENT_URL                 # your website URL (the frontend service below), no trailing slash
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RATE_LIMIT_MAX
+        value: "1000"
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: COMPANY_NAME
+        sync: false
+      # e-mail (needed for two-step verification OTP and password reset)
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  # ───────────── 2) FRONTEND WEBSITE (React / Vite, static) ─────────────
+  - type: web
+    name: mos-frontend           # becomes https://mos-frontend.onrender.com
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL               # https://<your-backend>.onrender.com/api   (build-time value)
+        sync: false
+    routes:
+      - type: rewrite                   # lets page refresh / deep links work in a single-page app
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

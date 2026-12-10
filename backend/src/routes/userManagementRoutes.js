@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const c = require('../controllers/userManagementController');
+const { protect, authorize } = require('../middleware/auth');
+router.use(protect, authorize('super_admin','admin'));
+router.get('/roles',                 c.getUserRoles);
+router.get('/activity-logs',         c.getActivityLogs);
+router.route('/').get(c.getUsers).post(c.createUser);
+router.route('/:id').get(c.getUser).put(c.updateUser);
+router.put('/:id/toggle-status',     c.toggleUserStatus);
+router.put('/:id/reset-password',    authorize('super_admin'), c.resetUserPassword);
+module.exports = router;
