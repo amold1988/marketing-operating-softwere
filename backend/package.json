@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/seed/index.js",
     "test": "node tests/smoke-test.js",
-    "smoke": "node tests/smoke-test.js"
+    "smoke": "node tests/smoke-test.js",
+    "create-admin": "node src/seed/createAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

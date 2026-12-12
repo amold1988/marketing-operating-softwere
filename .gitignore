@@ -1,12 +1,70 @@
+
+# Environment files - NEVER upload credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Backend environment files
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Frontend environment files
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Dependencies
 node_modules/
 **/node_modules/
-.env
-**/.env
-.env.local
+
+# Build output
 dist/
 build/
+coverage/
+
+# Logs
 logs/
 *.log
-uploads/temp/
+npm-debug.log*
+yarn-debug.log*
+
+# Runtime files
+pids/
+*.pid
+*.seed
+
+# OS files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+
+# Python cache
+__pycache__/
+*.pyc

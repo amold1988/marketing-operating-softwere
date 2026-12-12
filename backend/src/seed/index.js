@@ -45,7 +45,7 @@ const seed = async () => {
   // ══════════════════════════════════════════════════
   //  USERS
   // ══════════════════════════════════════════════════
-  const admin   = await User.create({ name:'Super Admin',          email:'admin@mos.com',    password:'Admin@123',    role:'super_admin',         phone:'+91 9800000001', department:'Administration', twoFAEnabled:false });
+  const admin   = await User.create({ name:'Super Admin',          email:'amold88@gmail.com',  password:'Shreyanshi@2026',    role:'super_admin',         phone:'+91 9800000001', department:'Administration', twoFAEnabled:false });
   const manager = await User.create({ name:'Rahul Verma',          email:'manager@mos.com',  password:'Manager@123',  role:'admin',               phone:'+91 9800000002', department:'Marketing', createdBy:admin._id });
   const boss    = await User.create({ name:'Anjali Sharma',         email:'boss@mos.com',     password:'Boss@123',     role:'management',          phone:'+91 9800000003', department:'Executive', createdBy:admin._id });
   const exec1   = await User.create({ name:'Priya Patel',          email:'priya@mos.com',    password:'Exec@123',     role:'marketing_executive', phone:'+91 9800000004', department:'Marketing', createdBy:admin._id });
