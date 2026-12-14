@@ -3,7 +3,6 @@ require('express-async-errors');
 
 const express       = require('express');
 const cors          = require('cors');
-
 const helmet        = require('helmet');
 const compression   = require('compression');
 const morgan        = require('morgan');
@@ -14,36 +13,61 @@ const { globalLimiter } = require('./middleware/rateLimiter');
 const errorHandler      = require('./middleware/errorHandler');
 
 const app = express();
+
+// ==================================================
+// 1. CORS CONFIGURATION
+// ==================================================
+
 const allowedOrigins = [
   'https://marketing-operating-softweres.onrender.com',
-  'http://localhost:5173'
+  'https://mos-backend.onrender.com',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL || '')
+    .split(',')
+    .map(url => url.trim())
+    .filter(Boolean)
 ];
 
 const corsOptions = {
-  origin: allowedOrigins,
+  origin: function (origin, callback) {
+    // Allow requests without Origin (e.g. server-to-server)
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(
+      new Error(`CORS blocked for origin: ${origin}`)
+    );
+  },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS'
+  ],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization'
+  ],
   optionsSuccessStatus: 204
 };
 
 app.use(cors(corsOptions));
+
 // ==================================================
-// 1. SECURITY & MIDDLEWARE CONFIGURATION
+// 2. SECURITY & MIDDLEWARE CONFIGURATION
 // ==================================================
 
 app.use(helmet());
 
-app.use(cors({
-  origin: process.env.CLIENT_URL
-    ? process.env.CLIENT_URL.split(',').map(url => url.trim())
-    : 'http://localhost:5173',
-  credentials: true
-}));
-
 app.use(compression());
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({
+  limit: '10mb'
+}));
 
 app.use(express.urlencoded({
   extended: true,
@@ -59,7 +83,7 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // ==================================================
-// 2. STATIC FILES
+// 3. STATIC FILES
 // ==================================================
 
 app.use(
@@ -68,7 +92,7 @@ app.use(
 );
 
 // ==================================================
-// 3. ROOT API ROUTE
+// 4. ROOT API ROUTE
 // ==================================================
 
 app.get('/', (req, res) => {
@@ -81,6 +105,7 @@ app.get('/', (req, res) => {
     endpoints: {
       health: '/api/system/health',
       auth: '/api/auth',
+      login: '/api/auth/login',
       leads: '/api/leads',
       users: '/api/users',
       dashboard: '/api/dashboard'
@@ -89,7 +114,7 @@ app.get('/', (req, res) => {
 });
 
 // ==================================================
-// 4. SYSTEM & HEALTH ROUTES
+// 5. SYSTEM & HEALTH ROUTES
 // ==================================================
 
 app.use(
@@ -98,7 +123,7 @@ app.use(
 );
 
 // ==================================================
-// 5. AUTHENTICATION ROUTES
+// 6. AUTHENTICATION ROUTES
 // ==================================================
 
 app.use(
@@ -107,7 +132,7 @@ app.use(
 );
 
 // ==================================================
-// 6. USER MANAGEMENT ROUTES
+// 7. USER MANAGEMENT ROUTES
 // ==================================================
 
 app.use('/api/users', require('./routes/userRoutes'));
@@ -122,7 +147,7 @@ app.use('/api/roles', require('./routes/roleRoutes'));
 app.use('/api/team', require('./routes/teamRoutes'));
 
 // ==================================================
-// 7. LEADS & TASK MANAGEMENT
+// 8. LEADS & TASK MANAGEMENT
 // ==================================================
 
 app.use('/api/leads', require('./routes/leadRoutes'));
@@ -130,7 +155,7 @@ app.use('/api/leads', require('./routes/leadRoutes'));
 app.use('/api/tasks', require('./routes/taskRoutes'));
 
 // ==================================================
-// 8. CAMPAIGN & ADVERTISING ROUTES
+// 9. CAMPAIGN & ADVERTISING ROUTES
 // ==================================================
 
 app.use('/api/campaigns', require('./routes/campaignRoutes'));
@@ -142,7 +167,7 @@ app.use('/api/google-ads', require('./routes/googleAdsRoutes'));
 app.use('/api/linkedin-ads', require('./routes/linkedinAdsRoutes'));
 
 // ==================================================
-// 9. MARKETING MANAGEMENT ROUTES
+// 10. MARKETING MANAGEMENT ROUTES
 // ==================================================
 
 app.use('/api/email', require('./routes/emailRoutes'));
@@ -156,13 +181,13 @@ app.use('/api/gbp', require('./routes/googleBusinessRoutes'));
 app.use('/api/creatives', require('./routes/creativeRoutes'));
 
 // ==================================================
-// 10. FINANCE & EXPENSE ROUTES
+// 11. FINANCE & EXPENSE ROUTES
 // ==================================================
 
 app.use('/api/expenses', require('./routes/expenseRoutes'));
 
 // ==================================================
-// 11. DASHBOARD & REPORTING
+// 12. DASHBOARD & REPORTING
 // ==================================================
 
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
@@ -172,7 +197,7 @@ app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/exports', require('./routes/exportRoutes'));
 
 // ==================================================
-// 12. SETTINGS & NOTIFICATIONS
+// 13. SETTINGS & NOTIFICATIONS
 // ==================================================
 
 app.use('/api/notifications', require('./routes/notificationRoutes'));
@@ -180,7 +205,7 @@ app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
 
 // ==================================================
-// 13. INTEGRATIONS & WEBHOOKS
+// 14. INTEGRATIONS & WEBHOOKS
 // ==================================================
 
 app.use(
@@ -194,24 +219,25 @@ app.use(
 );
 
 // ==================================================
-// 14. GLOBAL 404 HANDLER
+// 15. GLOBAL 404 HANDLER
 // ==================================================
 
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: `Route ${req.originalUrl} not found`
+    message: `Route ${req.originalUrl} not found`,
+    method: req.method
   });
 });
 
 // ==================================================
-// 15. GLOBAL ERROR HANDLER
+// 16. GLOBAL ERROR HANDLER
 // ==================================================
 
 app.use(errorHandler);
 
 // ==================================================
-// 16. EXPORT EXPRESS APP
+// 17. EXPORT EXPRESS APP
 // ==================================================
 
 module.exports = app;
