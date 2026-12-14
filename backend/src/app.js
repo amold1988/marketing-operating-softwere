@@ -3,6 +3,7 @@ require('express-async-errors');
 
 const express       = require('express');
 const cors          = require('cors');
+
 const helmet        = require('helmet');
 const compression   = require('compression');
 const morgan        = require('morgan');
@@ -13,7 +14,20 @@ const { globalLimiter } = require('./middleware/rateLimiter');
 const errorHandler      = require('./middleware/errorHandler');
 
 const app = express();
+const allowedOrigins = [
+  'https://marketing-operating-softweres.onrender.com',
+  'http://localhost:5173'
+];
 
+const corsOptions = {
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
 // ==================================================
 // 1. SECURITY & MIDDLEWARE CONFIGURATION
 // ==================================================
