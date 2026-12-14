@@ -27,16 +27,6 @@ npm run dev                         <- http://localhost:5173
 **Check the code is healthy (no database needed):** `cd backend && npm test`  → 129 checks.
 
 ---------------------------------------------------------------------
-## 2. Demo logins (created by `npm run seed`)
-
-| Role | Email | Password |
-|---|---|---|
-| Super Admin | admin@mos.com | Admin@123 |
-| Manager (Admin) | manager@mos.com | Manager@123 |
-| Boss / Management | boss@mos.com | Boss@123 |
-| Executive | priya@mos.com | Exec@123 |
-| Executive | rohit@mos.com | Exec@123 |
-| Designer | designer@mos.com | Design@123 |
 
 **These are public demo passwords — change or delete them before going live.**
 The "Demo credentials" box on the login page only appears in `npm run dev`, never in a production build.
