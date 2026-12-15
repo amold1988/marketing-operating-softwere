@@ -18,26 +18,22 @@ const app = express();
 // 1. CORS CONFIGURATION
 // ==================================================
 
+const cors = require('cors');
+
 const allowedOrigins = [
   'https://marketing-operating-softweres.onrender.com',
-  'https://mos-backend.onrender.com',
-  'http://localhost:5173',
-  ...(process.env.CLIENT_URL || '')
-    .split(',')
-    .map(url => url.trim())
-    .filter(Boolean)
+  'http://localhost:5173'
 ];
 
 const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests without Origin (e.g. server-to-server)
+    // Allow requests without an Origin header
+    // such as server-to-server or health checks.
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    return callback(
-      new Error(`CORS blocked for origin: ${origin}`)
-    );
+    return callback(new Error('CORS: Origin not allowed'));
   },
   credentials: true,
   methods: [
@@ -55,6 +51,7 @@ const corsOptions = {
   optionsSuccessStatus: 204
 };
 
+// CORS must run before routes and rate limiter.
 app.use(cors(corsOptions));
 
 // ==================================================
