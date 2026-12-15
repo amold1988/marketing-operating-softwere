@@ -1,32 +1,149 @@
+
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { dashboardAPI } from '../../services/api';
 
-export const fetchOverview = createAsyncThunk('dashboard/overview', async (params, { rejectWithValue }) => {
-  try { const { data } = await dashboardAPI.getOverview(params); return data.data; }
-  catch (err) { return rejectWithValue(err.message); }
-});
+// ==================================================
+// RESPONSE HELPER
+// ==================================================
 
-export const fetchLeadTrends = createAsyncThunk('dashboard/trends', async (params, { rejectWithValue }) => {
-  try { const { data } = await dashboardAPI.getLeadTrends(params); return data.data; }
-  catch (err) { return rejectWithValue(err.message); }
-});
+const getPayload = (response) => {
+  return response?.data?.data ?? response?.data ?? {};
+};
 
-export const fetchChannelPerformance = createAsyncThunk('dashboard/channels', async (params, { rejectWithValue }) => {
-  try { const { data } = await dashboardAPI.getChannelPerformance(params); return data.data; }
-  catch (err) { return rejectWithValue(err.message); }
-});
+// ==================================================
+// 1. FETCH DASHBOARD OVERVIEW
+// ==================================================
+
+export const fetchOverview = createAsyncThunk(
+  'dashboard/overview',
+  async (params, { rejectWithValue }) => {
+    try {
+      const response = await dashboardAPI.getOverview(params);
+      return getPayload(response);
+    } catch (err) {
+      return rejectWithValue(
+        err?.message || 'Unable to load dashboard overview'
+      );
+    }
+  }
+);
+
+// ==================================================
+// 2. FETCH LEAD TRENDS
+// ==================================================
+
+export const fetchLeadTrends = createAsyncThunk(
+  'dashboard/trends',
+  async (params, { rejectWithValue }) => {
+    try {
+      const response = await dashboardAPI.getLeadTrends(params);
+      return getPayload(response);
+    } catch (err) {
+      return rejectWithValue(
+        err?.message || 'Unable to load lead trends'
+      );
+    }
+  }
+);
+
+// ==================================================
+// 3. FETCH CHANNEL PERFORMANCE
+// ==================================================
+
+export const fetchChannelPerformance = createAsyncThunk(
+  'dashboard/channels',
+  async (params, { rejectWithValue }) => {
+    try {
+      const response = await dashboardAPI.getChannelPerformance(params);
+      return getPayload(response);
+    } catch (err) {
+      return rejectWithValue(
+        err?.message || 'Unable to load channel performance'
+      );
+    }
+  }
+);
+
+// ==================================================
+// 4. DASHBOARD SLICE
+// ==================================================
 
 const dashSlice = createSlice({
   name: 'dashboard',
-  initialState: { kpis: null, trends: [], channels: [], loading: false, error: null, period: 'last_30_days' },
-  reducers: { setPeriod(state, action) { state.period = action.payload; } },
-  extraReducers: (b) => {
-    b.addCase(fetchOverview.pending,   (s) => { s.loading = true; })
-     .addCase(fetchOverview.fulfilled, (s,a)=> { s.loading = false; s.kpis = a.payload.kpis; })
-     .addCase(fetchOverview.rejected,  (s,a)=> { s.loading = false; s.error = a.payload; })
-     .addCase(fetchLeadTrends.fulfilled,       (s,a)=> { s.trends = a.payload.trends; })
-     .addCase(fetchChannelPerformance.fulfilled,(s,a)=> { s.channels = a.payload.breakdown; });
+
+  initialState: {
+    kpis: null,
+    trends: [],
+    channels: [],
+    loading: false,
+    error: null,
+    period: 'last_30_days'
   },
+
+  reducers: {
+    setPeriod(state, action) {
+      state.period = action.payload;
+    },
+
+    clearDashboardError(state) {
+      state.error = null;
+    }
+  },
+
+  extraReducers: (builder) => {
+    builder
+
+      // Overview
+      .addCase(fetchOverview.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(fetchOverview.fulfilled, (state, action) => {
+        state.loading = false;
+        state.kpis = action.payload?.kpis ?? action.payload;
+      })
+
+      .addCase(fetchOverview.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
+
+      // Lead Trends
+      .addCase(fetchLeadTrends.pending, (state) => {
+        state.error = null;
+      })
+
+      .addCase(fetchLeadTrends.fulfilled, (state, action) => {
+        state.trends = action.payload?.trends ?? [];
+      })
+
+      .addCase(fetchLeadTrends.rejected, (state, action) => {
+        state.error = action.payload || action.error.message;
+      })
+
+      // Channel Performance
+      .addCase(fetchChannelPerformance.pending, (state) => {
+        state.error = null;
+      })
+
+      .addCase(fetchChannelPerformance.fulfilled, (state, action) => {
+        state.channels = action.payload?.breakdown ?? [];
+      })
+
+      .addCase(fetchChannelPerformance.rejected, (state, action) => {
+        state.error = action.payload || action.error.message;
+      });
+  }
 });
-export const { setPeriod } = dashSlice.actions;
+
+// ==================================================
+// 5. EXPORTS
+// ==================================================
+
+export const {
+  setPeriod,
+  clearDashboardError
+} = dashSlice.actions;
+
 export default dashSlice.reducer;
