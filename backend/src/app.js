@@ -18,6 +18,8 @@ const app = express();
 // 1. CORS CONFIGURATION
 // ==================================================
 
+
+
 const allowedOrigins = [
   'https://marketing-operating-softweres.onrender.com',
   'http://localhost:5173'
@@ -25,39 +27,26 @@ const allowedOrigins = [
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests without Origin header
+    // Postman/server-to-server requests में origin नहीं होता
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    return callback(
-      new Error(`CORS: Origin not allowed: ${origin}`)
-    );
+    return callback(new Error(`CORS blocked origin: ${origin}`));
   },
 
   credentials: true,
-
-  methods: [
-    'GET',
-    'POST',
-    'PUT',
-    'PATCH',
-    'DELETE',
-    'OPTIONS'
-  ],
-
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization'
-  ],
-
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   optionsSuccessStatus: 204
 };
 
-// IMPORTANT:
-// CORS must be before rate limiter and all API routes.
-// cors() automatically handles OPTIONS preflight requests.
+// यह सभी routes और 404 handler से पहले होना चाहिए
 app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
+
+
+
 
 // ==================================================
 // 2. SECURITY & GENERAL MIDDLEWARE
